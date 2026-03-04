@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Firm – Fee Comparison</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --cream: #f0f7f2;
+      --sand: #d4e8db;
+      --tan: #7db899;
+      --brown: #4a7c59;
+      --dark: #1e3328;
+      --muted: #5a7a66;
+      --white: #f7fdf9;
+      --green: #4a7c59;
+      --green-dark: #2d5c3f;
+      --red: #9e3d3d;
+      --accent: #6aab82;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--dark);
+      padding: 26px 48px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 2px 24px rgba(61,43,31,.4);
+    }
+    .logo-mark { display: none; }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 600; color: var(--cream); letter-spacing: .03em;
+    }
+    header p { font-size: .8rem; color: var(--tan); letter-spacing: .1em; text-transform: uppercase; margin-top: 3px; }
+
+    /* LAYOUT */
+    main { max-width: 1120px; margin: 0 auto; padding: 44px 24px 90px; }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem; font-weight: 600; color: var(--brown);
+      margin-bottom: 18px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, var(--tan), transparent);
+    }
+
+    /* FEE TIER TABLE */
+    .tier-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      margin-bottom: 12px;
+    }
+    .tier-card {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 12px;
+      padding: 22px 18px;
+      text-align: center;
+      position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .tier-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(74,124,89,.2); }
+    .tier-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(to right, var(--tan), var(--brown));
+    }
+    .tier-card.active-tier { border-color: var(--accent); box-shadow: 0 4px 20px rgba(74,124,89,.3); }
+    .tier-card.active-tier::before { background: linear-gradient(to right, var(--accent), var(--green)); }
+    .tier-range { font-size: .75rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .tier-fee { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--brown); line-height: 1; }
+    .tier-fee span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+    .tier-label { font-size: .78rem; color: var(--muted); margin-top: 8px; font-style: italic; }
+    .tier-badge { display: none; }
+
+    .cliff-note { font-size: .82rem; color: var(--muted); font-style: italic; text-align: center; margin-bottom: 48px; padding: 10px 0; }
+
+    /* INPUTS */
+    .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+    .input-panel { background: var(--white); border: 1px solid var(--sand); border-radius: 14px; padding: 28px 26px; }
+    .panel-header { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .panel-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-ours { background: var(--green); }
+    .dot-theirs { background: var(--muted); }
+    .panel-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; color: var(--dark); }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+    .field .hint { font-size: .75rem; color: var(--muted); margin-top: 4px; font-style: italic; }
+    .input-wrap { display: flex; align-items: center; border: 1px solid var(--sand); border-radius: 8px; background: var(--cream); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+    .input-wrap:focus-within { border-color: var(--tan); box-shadow: 0 0 0 3px rgba(125,184,153,.2); }
+    .input-prefix, .input-suffix { padding: 10px 10px; font-size: .95rem; color: var(--muted); font-weight: 600; background: var(--sand); user-select: none; }
+    .input-wrap input { flex: 1; border: none; background: transparent; padding: 10px 12px; font-family: 'Source Sans 3', sans-serif; font-size: .95rem; color: var(--dark); outline: none; }
+    .field input { width: 100%; padding: 10px 14px; border: 1px solid var(--sand); border-radius: 8px; background: var(--cream); font-family: 'Source Sans 3', sans-serif; font-size: .95rem; color: var(--dark); transition: border-color .2s, box-shadow .2s; outline: none; }
+    .field input:focus { border-color: var(--tan); box-shadow: 0 0 0 3px rgba(125,184,153,.2); }
+    .detected-tier { font-size: .82rem; color: var(--green); font-weight: 600; margin-top: 6px; min-height: 20px; }
+
+    /* BUTTON */
+    .calc-btn {
+      display: block; width: 100%; max-width: 340px; margin: 0 auto 52px;
+      padding: 16px 32px;
+      background: linear-gradient(135deg, var(--green-dark, #2d5c3f), var(--green));
+      color: var(--white); font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; font-weight: 600; letter-spacing: .04em;
+      border: none; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(74,124,89,.35);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(74,124,89,.45); }
+    .calc-btn:active { transform: translateY(0); }
+
+    /* RESULTS */
+    .results-section { display: none; }
+    .results-section.visible { display: block; }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 40px; }
+    .summary-card { background: var(--white); border: 1px solid var(--sand); border-radius: 12px; padding: 24px 20px; text-align: center; }
+    .summary-card.winner { border-color: var(--green); background: linear-gradient(135deg, #fdfaf5, #f0f7f2); }
+    .summary-label { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .summary-value { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; }
+    .summary-value.green { color: var(--green); }
+    .summary-value.red { color: var(--red); }
+    .summary-sub { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+    /* CHARTS */
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 40px; }
+    .chart-card { background: var(--white); border: 1px solid var(--sand); border-radius: 14px; padding: 24px; }
+    .chart-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--brown); margin-bottom: 18px; text-align: center; }
+
+    /* TABLE */
+    .table-wrap { background: var(--white); border: 1px solid var(--sand); border-radius: 14px; overflow: hidden; margin-bottom: 40px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    thead tr { background: var(--dark); }
+    thead th { padding: 13px 16px; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tan); text-align: right; white-space: nowrap; }
+    thead th:first-child { text-align: left; }
+    tbody tr { border-bottom: 1px solid var(--sand); transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--cream); }
+    tbody td { padding: 12px 16px; font-size: .9rem; color: var(--dark); text-align: right; }
+    tbody td:first-child { text-align: left; font-weight: 500; }
+    .td-green { color: var(--green); font-weight: 600; }
+    .td-red { color: var(--red); font-weight: 600; }
+
+    /* DISCLAIMER */
+    .disclaimer { background: var(--sand); border-radius: 10px; padding: 16px 20px; font-size: .78rem; color: var(--muted); line-height: 1.6; margin-top: 12px; }
+    .disclaimer strong { color: var(--brown); }
+
+    @media (max-width: 768px) {
+      header { padding: 20px 20px; }
+      .tier-grid { grid-template-columns: repeat(2, 1fr); }
+      .inputs-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">OF</div>
+  <div>
+    <h1>Our Firm</h1>
+    <p>Investment Fee Comparison Tool</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- FEE TIERS -->
+  <div class="section-title">Our Fee Structure</div>
+  <div class="tier-grid">
+    <div class="tier-card" id="tier0">
+      <div class="tier-range">$0 – $99,999</div>
+      <div class="tier-fee">1.25<span>%</span></div>
+      <div class="tier-label">Annual advisory fee</div>
+    </div>
+    <div class="tier-card" id="tier1">
+      <div class="tier-range">$100,000 – $499,999</div>
+      <div class="tier-fee">1.00<span>%</span></div>
+      <div class="tier-label">Annual advisory fee</div>
+    </div>
+    <div class="tier-card" id="tier2">
+      <div class="tier-range">$500,000 – $999,999</div>
+      <div class="tier-fee">0.75<span>%</span></div>
+      <div class="tier-label">Annual advisory fee</div>
+    </div>
+    <div class="tier-card" id="tier3">
+      <div class="tier-range">$1,000,000+</div>
+      <div class="tier-fee">0.50<span>%</span></div>
+      <div class="tier-label">Annual advisory fee</div>
+      <div class="tier-badge">Best Rate</div>
+    </div>
+  </div>
+  <p class="cliff-note">✦ Cliff-based fee structure — your entire balance is charged at the applicable tier rate. Not blended. Not progressive. Just straightforward.</p>
+
+  <!-- INPUTS -->
+  <div class="section-title">Enter Your Details</div>
+  <div class="inputs-grid">
+
+    <div class="input-panel">
+      <div class="panel-header">
+        <div class="panel-dot dot-ours"></div>
+        <div class="panel-name">Our Firm</div>
+      </div>
+      <div class="field">
+        <label>Assets Under Management</label>
+        <div class="input-wrap"><span class="input-prefix">$</span><input type="text" id="our-aum-display" placeholder="0" oninput="formatAUM(this)" /></div>
+        <input type="hidden" id="our-aum" />
+        <div class="detected-tier" id="tier-detected"></div>
+      </div>
+      <div class="field">
+        <label>Expected Annual Return</label>
+        <div class="input-wrap"><input type="number" id="our-return" placeholder="0.00" step="0.1" min="0" /><span class="input-suffix">%</span></div>
+        <div class="hint">Average annual portfolio growth before fees</div>
+      </div>
+      <div class="field">
+        <label>Portfolio / Fund Cost</label>
+        <div class="input-wrap"><input type="number" id="our-fund-cost" placeholder="0.00" step="0.01" min="0" /><span class="input-suffix">%</span></div>
+        <div class="hint">Internal fund expense ratio (e.g. ETF costs)</div>
+      </div>
+    </div>
+
+    <div class="input-panel">
+      <div class="panel-header">
+        <div class="panel-dot dot-theirs"></div>
+        <div class="panel-name" id="comp-panel-name">Competitor Firm</div>
+      </div>
+      <div class="field">
+        <label>Competitor Name</label>
+        <input type="text" id="comp-name" placeholder="e.g. Big Bank Advisors" oninput="updateCompName()" />
+      </div>
+      <div class="field">
+        <label>Their Advisory Fee</label>
+        <div class="input-wrap"><input type="number" id="comp-fee" placeholder="0.00" step="0.01" min="0" /><span class="input-suffix">%</span></div>
+        <div class="hint">Flat annual fee percentage</div>
+      </div>
+      <div class="field">
+        <label>Expected Annual Return</label>
+        <div class="input-wrap"><input type="number" id="comp-return" placeholder="0.00" step="0.1" min="0" /><span class="input-suffix">%</span></div>
+        <div class="hint">Match ours for an apples-to-apples comparison</div>
+      </div>
+      <div class="field">
+        <label>Portfolio / Fund Cost</label>
+        <div class="input-wrap"><input type="number" id="comp-fund-cost" placeholder="0.00" step="0.01" min="0" /><span class="input-suffix">%</span></div>
+        <div class="hint">Their internal fund expense ratio</div>
+      </div>
+      <div class="field">
+        <label>Miscellaneous Fees</label>
+        <div class="input-wrap"><input type="number" id="comp-misc" placeholder="0.00" step="0.01" min="0" /><span class="input-suffix">%</span></div>
+        <div class="hint">Trading fees, platform fees, etc.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">Calculate &amp; Compare →</button>
+
+  <!-- RESULTS -->
+  <div class="results-section" id="results">
+
+    <div class="section-title">25-Year Projection</div>
+
+    <div class="summary-grid">
+      <div class="summary-card winner">
+        <div class="summary-label">Our Firm — Final Balance</div>
+        <div class="summary-value green" id="res-our-balance">—</div>
+        <div class="summary-sub" id="res-our-total-cost">Total fees paid: —</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label" id="res-comp-label">Competitor — Final Balance</div>
+        <div class="summary-value red" id="res-comp-balance">—</div>
+        <div class="summary-sub" id="res-comp-total-cost">Total fees paid: —</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">You Keep More With Us</div>
+        <div class="summary-value green" id="res-difference">—</div>
+        <div class="summary-sub" id="res-diff-pct">Over 25 years</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Portfolio Growth Over 25 Years</div>
+        <canvas id="growthChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Cumulative Fees Paid Over 25 Years</div>
+        <canvas id="costChart"></canvas>
+      </div>
+    </div>
+
+    <div class="section-title">Year-by-Year Breakdown</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Our Balance</th>
+            <th>Our Annual Fee</th>
+            <th id="th-comp-bal">Competitor Balance</th>
+            <th id="th-comp-fee">Competitor Fee</th>
+            <th>Difference (Our Favor)</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Disclosure:</strong> This tool is for illustrative purposes only and does not constitute investment advice.
+      Projections are hypothetical and assume constant annual returns. Actual results will vary.
+      Past performance does not guarantee future results. Please consult a qualified financial advisor
+      for personalized guidance. Our firm uses a cliff-based fee model — your full balance is charged
+      at the qualifying tier rate, not a blended or progressive rate.
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const TIERS = [
+    { min: 0,        max: 99999,    rate: 0.0125 },
+    { min: 100000,   max: 499999,   rate: 0.0100 },
+    { min: 500000,   max: 999999,   rate: 0.0075 },
+    { min: 1000000,  max: Infinity, rate: 0.0050 },
+  ];
+
+  const TIER_LABELS = ['1.25%', '1.00%', '0.75%', '0.50%'];
+
+  function formatAUM(input) {
+    const raw = input.value.replace(/[^0-9]/g, '');
+    const num = parseInt(raw, 10);
+    input.value = isNaN(num) ? '' : num.toLocaleString();
+    document.getElementById('our-aum').value = isNaN(num) ? '' : num;
+    detectTier();
+  }
+
+  function getTier(aum) {
+    for (let i = TIERS.length - 1; i >= 0; i--) {
+      if (aum >= TIERS[i].min) return i;
+    }
+    return 0;
+  }
+
+  function detectTier() {
+    const aum = parseFloat(document.getElementById('our-aum').value) || 0;
+    const el = document.getElementById('tier-detected');
+    document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('active-tier'));
+    if (aum <= 0) { el.textContent = ''; return; }
+    const idx = getTier(aum);
+    document.getElementById('tier' + idx).classList.add('active-tier');
+    el.textContent = `✓ Your rate: ${TIER_LABELS[idx]} on full balance`;
+  }
+
+  function updateCompName() {
+    const name = document.getElementById('comp-name').value || 'Competitor Firm';
+    document.getElementById('comp-panel-name').textContent = name;
+  }
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+
+  let growthChart = null, costChart = null;
+
+  function calculate() {
+    const aum       = parseFloat(document.getElementById('our-aum').value) || parseFloat(document.getElementById('our-aum-display').value.replace(/[^0-9.]/g,''));
+    const ourRet    = parseFloat(document.getElementById('our-return').value) / 100;
+    const ourFund   = parseFloat(document.getElementById('our-fund-cost').value || 0) / 100;
+    const compName  = document.getElementById('comp-name').value || 'Competitor';
+    const compFee   = parseFloat(document.getElementById('comp-fee').value) / 100;
+    const compRet   = parseFloat(document.getElementById('comp-return').value) / 100;
+    const compFund  = parseFloat(document.getElementById('comp-fund-cost').value || 0) / 100;
+    const compMisc  = parseFloat(document.getElementById('comp-misc').value || 0) / 100;
+
+    if (!aum || !ourRet || isNaN(compFee) || !compRet) {
+      alert('Please fill in: AUM, expected return (both firms), and competitor fee.');
+      return;
+    }
+
+    const YEARS = 25;
+    const labels = Array.from({length: YEARS}, (_, i) => 'Yr ' + (i + 1));
+    const ourBals = [], compBals = [], ourCum = [], compCum = [], ourAnn = [], compAnn = [];
+    let ob = aum, cb = aum, oc = 0, cc = 0;
+
+    for (let y = 0; y < YEARS; y++) {
+      // Our firm: cliff rate on start-of-year balance
+      const ti = getTier(ob);
+      const ourRate = TIERS[ti].rate;
+      const ourNetRet = ourRet - ourRate - ourFund;
+      const ourFeeAmt = ob * ourRate;
+      oc += ourFeeAmt;
+      ob = ob * (1 + ourNetRet);
+      ourBals.push(Math.round(ob));
+      ourCum.push(Math.round(oc));
+      ourAnn.push(Math.round(ourFeeAmt));
+
+      // Competitor: flat fee
+      const compNetRet = compRet - compFee - compFund - compMisc;
+      const compFeeAmt = cb * compFee;
+      cc += compFeeAmt;
+      cb = cb * (1 + compNetRet);
+      compBals.push(Math.round(cb));
+      compCum.push(Math.round(cc));
+      compAnn.push(Math.round(compFeeAmt));
+    }
+
+    const finalOur = ourBals[YEARS - 1];
+    const finalComp = compBals[YEARS - 1];
+    const diff = finalOur - finalComp;
+    const diffPct = ((diff / finalComp) * 100).toFixed(1);
+
+    document.getElementById('res-our-balance').textContent = fmt(finalOur);
+    document.getElementById('res-our-total-cost').textContent = 'Total fees paid: ' + fmt(ourCum[YEARS-1]);
+    document.getElementById('res-comp-label').textContent = compName + ' — Final Balance';
+    document.getElementById('res-comp-balance').textContent = fmt(finalComp);
+    document.getElementById('res-comp-total-cost').textContent = 'Total fees paid: ' + fmt(compCum[YEARS-1]);
+    document.getElementById('res-difference').textContent = fmt(Math.abs(diff));
+    document.getElementById('res-diff-pct').textContent = (diff >= 0 ? diffPct + '% more in your pocket' : Math.abs(diffPct) + '% less — adjust inputs') + ' over 25 years';
+    document.getElementById('th-comp-bal').textContent = compName + ' Balance';
+    document.getElementById('th-comp-fee').textContent = compName + ' Annual Fee';
+
+    // Table
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = '';
+    for (let y = 0; y < YEARS; y++) {
+      const d = ourBals[y] - compBals[y];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${y+1}</td><td>${fmt(ourBals[y])}</td><td>${fmt(ourAnn[y])}</td><td>${fmt(compBals[y])}</td><td>${fmt(compAnn[y])}</td><td class="${d>=0?'td-green':'td-red'}">${d>=0?'+':''}${fmt(d)}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    // Charts
+    if (growthChart) growthChart.destroy();
+    if (costChart) costChart.destroy();
+
+    const axisOpts = {
+      ticks: { font: { size: 10 }, color: '#7a6555', callback: v => '$' + (v >= 1e6 ? (v/1e6).toFixed(1)+'M' : (v/1000).toFixed(0)+'K') },
+      grid: { color: '#e8dcc8' }
+    };
+    const xOpts = { ticks: { font: { size: 10 }, color: '#7a6555' }, grid: { color: '#e8dcc8' } };
+    const tooltipFmt = { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': $' + ctx.parsed.y.toLocaleString() } };
+
+    growthChart = new Chart(document.getElementById('growthChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Our Firm', data: ourBals, borderColor: '#4a7c59', backgroundColor: 'rgba(74,124,89,.1)', borderWidth: 2.5, pointRadius: 2, fill: true, tension: 0.3 },
+          { label: compName, data: compBals, borderColor: '#8faa98', backgroundColor: 'rgba(143,170,152,.06)', borderWidth: 2, pointRadius: 2, fill: true, tension: 0.3, borderDash: [5,4] }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { labels: { font: { family: 'Source Sans 3', size: 12 }, color: '#3d2b1f' } }, tooltip: tooltipFmt }, scales: { x: xOpts, y: axisOpts } }
+    });
+
+    costChart = new Chart(document.getElementById('costChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Our Firm Fees', data: ourCum, borderColor: '#4a7c59', backgroundColor: 'rgba(74,124,89,.1)', borderWidth: 2.5, pointRadius: 2, fill: true, tension: 0.3 },
+          { label: compName + ' Fees', data: compCum, borderColor: '#9e3d3d', backgroundColor: 'rgba(158,61,61,.07)', borderWidth: 2, pointRadius: 2, fill: true, tension: 0.3, borderDash: [5,4] }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { labels: { font: { family: 'Source Sans 3', size: 12 }, color: '#3d2b1f' } }, tooltip: tooltipFmt }, scales: { x: xOpts, y: axisOpts } }
+    });
+
+    const section = document.getElementById('results');
+    section.classList.add('visible');
+    setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+</script>
+</body>
+</html>
