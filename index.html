@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Our Firm – Fee Comparison</title>
+  <title>Hunter Emory – Fee Comparison</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
@@ -170,7 +170,7 @@
 <header>
   <div class="logo-mark">OF</div>
   <div>
-    <h1>Our Firm</h1>
+    <h1>Hunter Emory</h1>
     <p>Investment Fee Comparison Tool</p>
   </div>
 </header>
@@ -211,7 +211,7 @@
     <div class="input-panel">
       <div class="panel-header">
         <div class="panel-dot dot-ours"></div>
-        <div class="panel-name">Our Firm</div>
+        <div class="panel-name">Hunter Emory</div>
       </div>
       <div class="field">
         <label>Assets Under Management</label>
@@ -273,7 +273,7 @@
 
     <div class="summary-grid">
       <div class="summary-card winner">
-        <div class="summary-label">Our Firm — Final Balance</div>
+        <div class="summary-label">Hunter Emory — Final Balance</div>
         <div class="summary-value green" id="res-our-balance">—</div>
         <div class="summary-sub" id="res-our-total-cost">Total fees paid: —</div>
       </div>
@@ -321,7 +321,7 @@
       <strong>Disclosure:</strong> This tool is for illustrative purposes only and does not constitute investment advice.
       Projections are hypothetical and assume constant annual returns. Actual results will vary.
       Past performance does not guarantee future results. Please consult a qualified financial advisor
-      for personalized guidance. Our firm uses a cliff-based fee model — your full balance is charged
+      for personalized guidance. Hunter Emory uses a cliff-based fee model — your full balance is charged
       at the qualifying tier rate, not a blended or progressive rate.
     </div>
 
@@ -393,7 +393,7 @@
     let ob = aum, cb = aum, oc = 0, cc = 0;
 
     for (let y = 0; y < YEARS; y++) {
-      // Our firm: cliff rate on start-of-year balance
+      // Hunter Emory: cliff rate on start-of-year balance
       const ti = getTier(ob);
       const ourRate = TIERS[ti].rate;
       const ourNetRet = ourRet - ourRate - ourFund;
@@ -455,7 +455,7 @@
       data: {
         labels,
         datasets: [
-          { label: 'Our Firm', data: ourBals, borderColor: '#4a7c59', backgroundColor: 'rgba(74,124,89,.1)', borderWidth: 2.5, pointRadius: 2, fill: true, tension: 0.3 },
+          { label: 'Hunter Emory', data: ourBals, borderColor: '#4a7c59', backgroundColor: 'rgba(74,124,89,.1)', borderWidth: 2.5, pointRadius: 2, fill: true, tension: 0.3 },
           { label: compName, data: compBals, borderColor: '#8faa98', backgroundColor: 'rgba(143,170,152,.06)', borderWidth: 2, pointRadius: 2, fill: true, tension: 0.3, borderDash: [5,4] }
         ]
       },
@@ -467,7 +467,7 @@
       data: {
         labels,
         datasets: [
-          { label: 'Our Firm Fees', data: ourCum, borderColor: '#4a7c59', backgroundColor: 'rgba(74,124,89,.1)', borderWidth: 2.5, pointRadius: 2, fill: true, tension: 0.3 },
+          { label: 'Hunter Emory Fees', data: ourCum, borderColor: '#4a7c59', backgroundColor: 'rgba(74,124,89,.1)', borderWidth: 2.5, pointRadius: 2, fill: true, tension: 0.3 },
           { label: compName + ' Fees', data: compCum, borderColor: '#9e3d3d', backgroundColor: 'rgba(158,61,61,.07)', borderWidth: 2, pointRadius: 2, fill: true, tension: 0.3, borderDash: [5,4] }
         ]
       },
